@@ -15,6 +15,9 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '50kb' }));
 app.use(cors());
 
+// ✅ تخدم index.html و الملفات الثابتة
+app.use(express.static(__dirname));
+
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const XOR_KEY = Number(process.env.XOR_KEY || 0x5A);
@@ -277,7 +280,7 @@ app.post('/api/login', rateLimit, async (req, res) => {
         );
 
         const jti = crypto.randomUUID();
-        const expiresAt = Date.now() + 2 * 60 * 60 * 1000; // 2h session
+        const expiresAt = Date.now() + 2 * 60 * 60 * 1000;
         await runAsync(
             `INSERT INTO sessions (jti, user_id, app_id, hwid, expires_at, revoked) VALUES (?, ?, ?, ?, ?, 0)`,
             [jti, user.id, appRow.id, hwid, expiresAt]
@@ -324,7 +327,7 @@ app.post('/api/heartbeat', async (req, res) => {
     }
 });
 
-// ON-DEMAND BUILD STREAM (lite.bin / pro.bin / full.bin)
+// ON-DEMAND BUILD STREAM
 app.post('/api/builds/request', async (req, res) => {
     const { token, build_id } = req.body || {};
     if (!token || !build_id) return res.status(400).json({ error: 'Missing fields' });
@@ -406,7 +409,7 @@ app.get('/api/admin/audit_logs', authAdmin, (req, res) => {
     });
 });
 
-// Keep existing apps/keys/hwid_bans routes intact...
+// APPS & KEYS
 app.get('/api/admin/apps', authAdmin, (req, res) => db.all(`SELECT * FROM apps ORDER BY id ASC`, [], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r)));
 app.post('/api/admin/apps', authAdmin, (req, res) => {
     const { name } = req.body || {};
@@ -453,7 +456,10 @@ app.post('/api/admin/generate_key', authAdmin, (req, res) => {
     next();
 });
 
-app.get('/', (req, res) => res.json({ status: 'online', name: 'ASXXHRAAF Server v3.1', version: CURRENT_VERSION }));
+// ✅ الصفحة الرئيسية = index.html
+app.get('/', (req, res) => {
+    res.sendFile(path.join(__dirname, 'index.html'));
+});
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => log('BOOT', `Server running on port ${PORT}`));

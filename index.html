@@ -9,7 +9,7 @@
     <style>
         :root {
             --bg-dark: #0a0a0c;
-            --bg-card: rgba(18, 18, 22, 0.88);
+            --bg-card: rgba(18, 18, 22, 0.85);
             --bg-hover: #1e1e24;
             --border: #27272a;
             --text-main: #f4f4f5;
@@ -22,9 +22,7 @@
             --blue: #3b82f6;
             --yellow: #fbbf24;
         }
-
         * { box-sizing: border-box; margin: 0; padding: 0; }
-
         body {
             font-family: 'Inter', sans-serif;
             background-color: var(--bg-dark);
@@ -34,44 +32,14 @@
             overflow: hidden;
             position: relative;
         }
-
         #particles-js {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
             z-index: 0;
             pointer-events: none;
         }
-
-        #loginOverlay {
-            position: fixed;
-            inset: 0;
-            z-index: 2000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: rgba(10, 10, 12, 0.92);
-            backdrop-filter: blur(8px);
-        }
-
-        .login-box {
-            width: 100%;
-            max-width: 390px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 28px;
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6);
-        }
-
-        #appDashboard { display: none; width: 100%; height: 100%; z-index: 1; position: relative; }
-
+        #appDashboard { display: flex; width: 100%; height: 100%; z-index: 1; position: relative;}
         .sidebar {
             width: 250px;
             background-color: rgba(18, 18, 22, 0.95);
@@ -81,22 +49,21 @@
             padding: 20px 15px;
             backdrop-filter: blur(10px);
         }
-
         .logo {
-            font-size: 23px;
+            font-size: 24px;
             font-weight: 700;
-            margin-bottom: 26px;
+            margin-bottom: 30px;
             display: flex;
             align-items: center;
             gap: 10px;
             color: var(--accent);
         }
-
+        .logo i { color: var(--accent); }
         .app-selector {
             background: var(--bg-hover);
             padding: 10px;
             border-radius: 8px;
-            margin-bottom: 18px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -105,11 +72,9 @@
             border: 1px solid var(--border);
             position: relative;
         }
-
         .app-selector .app-dropdown {
             position: absolute;
-            top: 100%;
-            left: 0;
+            top: 100%; left: 0;
             width: 100%;
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -117,7 +82,7 @@
             margin-top: 5px;
             display: none;
             z-index: 100;
-            max-height: 220px;
+            max-height: 200px;
             overflow-y: auto;
         }
         .app-selector .app-dropdown.show { display: block; }
@@ -125,6 +90,7 @@
             padding: 10px;
             cursor: pointer;
             font-size: 13px;
+            transition: 0.2s;
             border-bottom: 1px solid var(--border);
         }
         .app-selector .app-dropdown div:hover { background: var(--bg-hover); }
@@ -132,10 +98,10 @@
             color: var(--green);
             font-weight: 600;
             text-align: center;
-            background: rgba(34, 197, 94, 0.08);
-            border-bottom: none;
+            background: rgba(34, 197, 94, 0.05);
+            border-top: 1px solid var(--border);
         }
-
+        .app-selector .app-dropdown .add-app-btn:hover { background: rgba(34, 197, 94, 0.1); }
         .nav-item {
             display: flex;
             align-items: center;
@@ -149,12 +115,8 @@
             transition: 0.2s;
             cursor: pointer;
         }
-        .nav-item:hover, .nav-item.active {
-            background: var(--bg-hover);
-            color: var(--text-main);
-        }
+        .nav-item:hover, .nav-item.active { background: var(--bg-hover); color: var(--text-main); }
         .nav-item i { width: 20px; }
-
         .main-content {
             flex: 1;
             display: flex;
@@ -163,17 +125,14 @@
             position: relative;
             z-index: 1;
         }
-
         .topbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             padding: 15px 30px;
             border-bottom: 1px solid var(--border);
-            background: rgba(10, 10, 12, 0.85);
+            background: rgba(10, 10, 12, 0.8);
             backdrop-filter: blur(10px);
-            gap: 12px;
-            flex-wrap: wrap;
         }
         .search-bar {
             background: var(--bg-card);
@@ -192,10 +151,10 @@
             padding: 5px 15px;
             border-radius: 20px;
             border: 1px solid var(--border);
+            backdrop-filter: blur(5px);
         }
         .avatar {
-            width: 30px;
-            height: 30px;
+            width: 30px; height: 30px;
             border-radius: 50%;
             background: var(--accent);
             display: flex;
@@ -203,9 +162,7 @@
             justify-content: center;
             font-weight: bold;
         }
-
         .dashboard { padding: 30px; }
-
         .header-actions {
             display: flex;
             justify-content: space-between;
@@ -215,24 +172,20 @@
             gap: 10px;
         }
         .header-actions h2 { font-size: 20px; }
-
         .btn {
-            padding: 8px 15px;
+            padding: 8px 16px;
             border-radius: 6px;
-            border: 1px solid var(--border);
-            background: var(--bg-hover);
-            color: var(--text-main);
+            border: none;
             cursor: pointer;
             font-weight: 500;
-            font-size: 13px;
-            display: inline-flex;
+            font-size: 14px;
+            display: flex;
             align-items: center;
             gap: 8px;
             transition: 0.2s;
         }
-        .btn-primary { background: var(--accent); border-color: var(--accent); color: white; }
+        .btn-primary { background: var(--accent); color: white; }
         .btn-primary:hover { background: var(--accent-hover); }
-
         .app-info-card {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -240,24 +193,38 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
-            max-width: 640px;
+            gap: 15px;
+            max-width: 600px;
         }
         .app-info-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0, 0, 0, 0.25);
+            background: rgba(0,0,0,0.2);
             padding: 12px;
             border-radius: 6px;
             border: 1px solid var(--border);
-            gap: 10px;
         }
-        .app-info-item label { font-size: 12px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; }
-        .app-info-item span { font-family: monospace; font-size: 13px; word-break: break-all; }
-        .copy-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 5px; }
+        .app-info-item label {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .app-info-item span {
+            font-family: monospace;
+            font-size: 14px;
+            color: var(--text-main);
+        }
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            transition: 0.2s;
+        }
         .copy-btn:hover { color: var(--accent); }
-
         .users-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -270,148 +237,174 @@
             padding: 20px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 15px;
+            transition: 0.2s;
+            backdrop-filter: blur(10px);
         }
-        .user-card-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-        .username { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+        .user-card:hover { border-color: #3f3f46; }
+        .user-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .username {
+            font-weight: 600;
+            font-size: 15px;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
         .status-badge {
-            background: rgba(34, 197, 94, 0.12);
+            background: rgba(34, 197, 94, 0.1);
             color: var(--green);
             padding: 4px 8px;
             border-radius: 4px;
-            font-size: 11px;
-            font-weight: 600;
+            font-size: 12px;
+            font-weight: 500;
         }
-        .status-badge.expired, .status-badge.banned { background: rgba(239, 68, 68, 0.16); color: var(--red); }
-        .status-badge.flagged { background: rgba(251, 191, 36, 0.16); color: var(--yellow); }
-        .status-badge.tier { background: rgba(59, 130, 246, 0.16); color: #93c5fd; }
-
-        .user-details { font-size: 12px; color: var(--text-muted); display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .status-badge.expired { background: rgba(239, 68, 68, 0.1); color: var(--red); }
+        .status-badge.banned { background: rgba(127, 29, 29, 0.2); color: var(--red); }
+        .status-badge.flagged { background: rgba(251, 191, 36, 0.15); color: var(--yellow); }
+        .user-details {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
         .detail-item span { color: var(--text-main); display: block; margin-top: 4px; font-weight: 500; word-break: break-all; }
         .detail-item.full { grid-column: 1 / -1; }
-
         .card-actions {
             display: flex;
-            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 5px;
             border-top: 1px solid var(--border);
             padding-top: 10px;
+            gap: 10px;
             flex-wrap: wrap;
         }
-        .btn-delete { background: transparent; color: var(--red); border: 1px solid var(--red); padding: 6px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; }
-        .btn-reset { background: transparent; color: var(--blue); border: 1px solid var(--blue); padding: 6px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; }
-        .btn-unban { background: transparent; color: var(--green); border: 1px solid var(--green); padding: 6px 10px; border-radius: 4px; font-size: 12px; cursor: pointer; flex: 1; }
-
-        .logs-box {
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            border-radius: 8px;
-            padding: 16px;
-            font-family: monospace;
+        .btn-delete, .btn-reset, .btn-unban {
+            background: transparent;
+            padding: 5px 10px;
+            border-radius: 4px;
             font-size: 12px;
-            max-height: 540px;
-            overflow-y: auto;
+            cursor: pointer;
+            transition: 0.2s;
             display: flex;
-            flex-direction: column;
-            gap: 8px;
+            align-items: center;
+            gap: 5px;
+            flex: 1;
+            min-width: 90px;
+            justify-content: center;
         }
-        .log-item { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-
+        .btn-delete { color: var(--red); border: 1px solid var(--red); }
+        .btn-delete:hover { background: rgba(239, 68, 68, 0.1); }
+        .btn-reset { color: var(--blue); border: 1px solid var(--blue); }
+        .btn-reset:hover { background: rgba(59, 130, 246, 0.1); }
+        .btn-unban { color: var(--green); border: 1px solid var(--green); }
+        .btn-unban:hover { background: rgba(34, 197, 94, 0.1); }
         .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(0, 0, 0, 0.72);
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 1000;
-            padding: 16px;
+            backdrop-filter: blur(3px);
         }
         .modal {
             background: var(--bg-card);
             border: 1px solid var(--border);
-            width: 100%;
-            max-width: 410px;
+            width: 400px;
             border-radius: 12px;
-            padding: 24px;
+            padding: 25px;
             display: flex;
             flex-direction: column;
-            gap: 14px;
+            gap: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            backdrop-filter: blur(15px);
         }
+        .modal h3 { font-size: 18px; margin-bottom: 5px; }
         .form-group { display: flex; flex-direction: column; gap: 5px; }
-        .form-group label { font-size: 12px; color: var(--text-muted); }
+        .form-group label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; gap: 5px; }
         .form-group input, .form-group select {
-            background: rgba(10, 10, 12, 0.85);
+            background: rgba(10, 10, 12, 0.8);
             border: 1px solid var(--border);
             color: white;
             padding: 10px;
             border-radius: 6px;
             outline: none;
+            font-family: inherit;
         }
-        .checkbox-group { display: flex; align-items: center; gap: 10px; font-size: 13px; }
-        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
-
+        .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+        .checkbox-group input { width: 16px; height: 16px; }
+        .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+        .btn-cancel { background: var(--bg-hover); color: white; }
+        .btn-cancel:hover { background: #3f3f46; }
         #toast {
             position: fixed;
-            top: 20px;
-            right: 20px;
+            top: 20px; right: 20px;
             background: var(--bg-card);
             border: 1px solid var(--green);
-            padding: 14px 18px;
+            padding: 15px 20px;
             border-radius: 8px;
             color: white;
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
             transform: translateX(150%);
             transition: transform 0.3s ease;
             z-index: 3000;
+            backdrop-filter: blur(10px);
         }
         #toast.show { transform: translateX(0); }
+        #toast .icon { color: var(--green); font-size: 20px; }
+        #toast .content { display: flex; flex-direction: column; gap: 2px; }
+        #toast .title { font-weight: 600; font-size: 14px; }
+        #toast .msg { font-size: 12px; color: var(--text-muted); }
+        #toast .close { color: var(--text-muted); cursor: pointer; margin-left: 10px; font-size: 16px; }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
     </style>
 </head>
 <body>
+
     <div id="particles-js"></div>
 
     <div id="toast">
-        <i class="fa-solid fa-circle-check" style="color: var(--green); font-size: 18px;"></i>
-        <div>
-            <div id="toastTitle" style="font-weight: 600; font-size: 13px;">Success</div>
-            <div id="toastMsg" style="font-size: 12px; color: var(--text-muted);"></div>
+        <i class="fa-solid fa-circle-check icon"></i>
+        <div class="content">
+            <div class="title">Success</div>
+            <div class="msg" id="toastMsg"></div>
         </div>
+        <i class="fa-solid fa-xmark close" onclick="closeToast()"></i>
     </div>
 
-    <!-- ADMIN LOGIN -->
-    <div id="loginOverlay">
-        <form class="login-box" onsubmit="handleLogin(event)">
-            <div class="logo" style="margin-bottom: 4px;"><i class="fa-solid fa-shield-halved"></i> ASXXHRAAF</div>
-            <p style="font-size: 12px; color: var(--text-muted);">Connected to <code id="hostLabel"></code></p>
-            <div class="form-group">
-                <label>Admin Password</label>
-                <input type="password" id="loginPassword" required placeholder="Enter Railway ADMIN_PASSWORD">
-            </div>
-            <div id="loginError" style="color: var(--red); font-size: 12px; min-height: 16px;"></div>
-            <button type="submit" class="btn btn-primary" style="justify-content: center;">Sign In</button>
-        </form>
-    </div>
-
-    <!-- DASHBOARD -->
     <div id="appDashboard">
         <div class="sidebar">
-            <div class="logo"><i class="fa-solid fa-shield-halved"></i> ASXXHRAAF</div>
-
+            <div class="logo">
+                <i class="fa-solid fa-shield-halved"></i> ASXXHRAAF 
+            </div>
+            
             <div class="app-selector" onclick="toggleAppDropdown()">
                 <span id="currentAppName">Loading...</span>
                 <i class="fa-solid fa-chevron-down" style="font-size: 10px;"></i>
                 <div class="app-dropdown" id="appDropdown"></div>
             </div>
-
+            
             <a class="nav-item active" onclick="showPage('info')" id="nav-info"><i class="fa-solid fa-circle-info"></i> Application Info</a>
             <a class="nav-item" onclick="showPage('users')" id="nav-users"><i class="fa-solid fa-users"></i> Users</a>
             <a class="nav-item" onclick="showPage('hwidbans')" id="nav-hwidbans"><i class="fa-solid fa-ban"></i> HWID Bans</a>
-            <a class="nav-item" onclick="showPage('logs')" id="nav-logs"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</a>
-
+            
             <div style="margin-top: auto;">
-                <a class="nav-item" href="https://discord.gg/YUGyTUcUgy" target="_blank" style="color: var(--discord);">
+                <a class="nav-item" href="https://discord.gg/YUGyTUcUgy" target="_blank" style="color: #5865F2;">
                     <i class="fa-brands fa-discord"></i> Join Discord
                 </a>
                 <a class="nav-item" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
@@ -420,34 +413,60 @@
 
         <div class="main-content">
             <div class="topbar">
-                <input type="text" class="search-bar" id="searchInput" placeholder="Search users..." oninput="loadUsers()">
-                <div class="user-profile">
-                    <div class="avatar">A</div>
-                    <div>
-                        <div style="font-size: 13px; font-weight: 600;">Admin</div>
-                        <div style="font-size: 11px; color: var(--text-muted);">Railway Live</div>
+                <input type="text" class="search-bar" placeholder="Search pages...">
+                <div class="user-profile" id="profileCard">
+                    <div class="user-profile" id="adminProfile" style="display: none;">
+                        <div class="avatar">4</div>
+                        <div>
+                            <div style="font-size: 13px; font-weight: 600;">Admin</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Administrator</div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <!-- APP INFO -->
-            <div class="dashboard" id="pageInfo">
+            <!-- APPLICATION INFO -->
+            <div class="dashboard" id="pageInfo" style="display: block;">
                 <div class="header-actions">
                     <h2 id="infoHeaderName">Application Info</h2>
                     <div style="display: flex; gap: 10px;">
                         <button class="btn" onclick="togglePause()" id="pauseBtn" style="background: #f59e0b; color: black;">
                             <i class="fa-solid fa-pause"></i> Pause App
                         </button>
-                        <button class="btn btn-primary" onclick="deleteCurrentApp()">
+                        <button class="btn btn-primary" onclick="openDeleteAppModal()" style="background: var(--red);">
                             <i class="fa-solid fa-trash"></i> Delete App
                         </button>
                     </div>
                 </div>
                 <div class="app-info-card">
-                    <div class="app-info-item"><label>Application Name</label><div style="display:flex;gap:8px;align-items:center;"><span id="infoName">-</span><button class="copy-btn" onclick="copyText('infoName')"><i class="fa-solid fa-copy"></i></button></div></div>
-                    <div class="app-info-item"><label>Owner ID</label><div style="display:flex;gap:8px;align-items:center;"><span id="infoOwnerId">-</span><button class="copy-btn" onclick="copyText('infoOwnerId')"><i class="fa-solid fa-copy"></i></button></div></div>
-                    <div class="app-info-item"><label>Application Secret</label><div style="display:flex;gap:8px;align-items:center;"><span id="infoSecret">-</span><button class="copy-btn" onclick="copyText('infoSecret')"><i class="fa-solid fa-copy"></i></button></div></div>
-                    <div class="app-info-item"><label>Version</label><div style="display:flex;gap:8px;align-items:center;"><span id="infoVersion">-</span><button class="copy-btn" onclick="copyText('infoVersion')"><i class="fa-solid fa-copy"></i></button></div></div>
+                    <div class="app-info-item">
+                        <label>Application Name</label>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="infoName">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('infoName')"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="app-info-item">
+                        <label>Owner ID</label>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="infoOwnerId">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('infoOwnerId')"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="app-info-item">
+                        <label>Application Secret</label>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="infoSecret">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('infoSecret')"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                    </div>
+                    <div class="app-info-item">
+                        <label>Version</label>
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <span id="infoVersion">-</span>
+                            <button class="copy-btn" onclick="copyToClipboard('infoVersion')"><i class="fa-solid fa-copy"></i></button>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -455,344 +474,629 @@
             <div class="dashboard" id="pageUsers" style="display: none;">
                 <div class="header-actions">
                     <h2>Users <span id="usersHeaderName" style="font-size: 14px; color: var(--text-muted);"></span></h2>
-                    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                        <button class="btn" onclick="toggleFlaggedFilter()" id="flaggedFilterBtn">
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn" onclick="toggleFlaggedFilter()" id="flaggedFilterBtn" style="background: #7f1d1d;">
                             <i class="fa-solid fa-triangle-exclamation"></i> Flagged / Banned
                         </button>
-                        <button class="btn" onclick="generateKeys()" style="background: #7c3aed; color: white;">
-                            <i class="fa-solid fa-key"></i> Generate 5 Keys
+                        <button class="btn" onclick="openGenerateKeyModal()" style="background: #7c3aed; color: white;">
+                            <i class="fa-solid fa-key"></i> Generate Key
                         </button>
-                        <button class="btn btn-primary" onclick="openCreateUserModal()">
+                        <button class="btn btn-primary" onclick="openModal()">
                             <i class="fa-solid fa-plus"></i> Create User
                         </button>
                     </div>
                 </div>
                 <div class="users-grid" id="usersGrid"></div>
-                <div style="margin-top: 34px;">
-                    <h3 style="font-size:16px; margin-bottom:14px;">License Keys</h3>
+
+                <div style="margin-top: 40px;">
+                    <h3 style="font-size:16px; margin-bottom:15px;">License Keys</h3>
                     <div class="users-grid" id="keysGrid"></div>
                 </div>
             </div>
 
             <!-- HWID BANS -->
             <div class="dashboard" id="pageHwidbans" style="display: none;">
-                <div class="header-actions"><h2>HWID Bans</h2></div>
+                <div class="header-actions">
+                    <h2>HWID Bans</h2>
+                </div>
                 <div class="users-grid" id="hwidBansGrid"></div>
             </div>
 
-            <!-- AUDIT LOGS -->
-            <div class="dashboard" id="pageLogs" style="display: none;">
-                <div class="header-actions"><h2>Audit Logs</h2></div>
-                <div class="logs-box" id="logsBox"></div>
+        </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="createUserModal">
+        <div class="modal">
+            <h3>Create user</h3>
+            <div class="form-group"><label>License Key (optionnel)</label><input type="text" id="newKey" placeholder="4FLAG-XXXX-XXXX"></div>
+            <div class="form-group"><label>Username *</label><input type="text" id="newUsername" placeholder="e.g. 4FLAG"></div>
+            <div class="form-group"><label>Password</label><input type="text" id="newPassword" placeholder="Enter password"></div>
+            <div class="form-group"><label>Expiration *</label><input type="datetime-local" id="newExpiry" style="color-scheme: dark;"></div>
+            <div class="checkbox-group"><input type="checkbox" id="hwidLock" checked><label for="hwidLock">HWID Affected</label></div>
+            <div class="form-group"><label>Features</label><input type="text" id="newFeatures" placeholder="all"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createUser(event)">Create</button>
             </div>
         </div>
     </div>
 
-    <!-- CREATE USER MODAL -->
-    <div class="modal-overlay" id="createUserModal">
-        <form class="modal" onsubmit="createUser(event)">
-            <h3>Create User</h3>
-            <div class="form-group"><label>Username *</label><input type="text" id="newUsername" required></div>
-            <div class="form-group"><label>Password *</label><input type="password" id="newPassword" required></div>
-            <div class="form-group">
-                <label>Tier / Build Access</label>
-                <select id="newTier">
-                    <option value="lite">lite (lite.bin)</option>
-                    <option value="pro">pro (lite.bin + pro.bin)</option>
-                    <option value="full">full (all builds)</option>
-                </select>
-            </div>
-            <div class="form-group"><label>Expiration (optional)</label><input type="datetime-local" id="newExpiry" style="color-scheme: dark;"></div>
-            <div class="checkbox-group"><input type="checkbox" id="hwidLock" checked><label for="hwidLock">HWID Affected</label></div>
+    <div class="modal-overlay" id="createAppModal">
+        <div class="modal">
+            <h3>Create Application</h3>
+            <div class="form-group"><label>Application Name *</label><input type="text" id="newAppName" placeholder="e.g. 4FLAG Application"></div>
             <div class="modal-actions">
-                <button type="button" class="btn" onclick="closeModal('createUserModal')">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create</button>
+                <button class="btn btn-cancel" onclick="closeCreateAppModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="createApp(event)">Create App</button>
             </div>
-        </form>
+        </div>
     </div>
 
-    <!-- CREATE APP MODAL -->
-    <div class="modal-overlay" id="createAppModal">
-        <form class="modal" onsubmit="createApp(event)">
-            <h3>Create Application</h3>
-            <div class="form-group"><label>Application Name *</label><input type="text" id="newAppName" required placeholder="4FLAG Application"></div>
+    <div class="modal-overlay" id="deleteModal">
+        <div class="modal">
+            <i class="fa-solid fa-triangle-exclamation icon" style="font-size: 40px; color: var(--red); margin-bottom: 10px;"></i>
+            <h3>Are you sure?</h3>
+            <p style="color: var(--text-muted); font-size: 13px; margin-bottom: 10px;">Delete this user?</p>
             <div class="modal-actions">
-                <button type="button" class="btn" onclick="closeModal('createAppModal')">Cancel</button>
-                <button type="submit" class="btn btn-primary">Create App</button>
+                <button class="btn btn-cancel" onclick="closeDeleteModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmDelete()" style="background: var(--red);">Delete</button>
             </div>
-        </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="resetHwidModal">
+        <div class="modal">
+            <i class="fa-solid fa-rotate-right icon" style="font-size: 40px; color: var(--blue); margin-bottom: 10px;"></i>
+            <h3>Reset HWID?</h3>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeResetHwidModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmResetHwid()" style="background: var(--blue);">Reset HWID</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deleteAppModal">
+        <div class="modal">
+            <i class="fa-solid fa-triangle-exclamation icon" style="font-size: 40px; color: var(--red); margin-bottom: 10px;"></i>
+            <h3>Delete Application?</h3>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeDeleteAppModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="confirmDeleteApp()" style="background: var(--red);">Delete App</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="featuresModal">
+        <div class="modal">
+            <i class="fa-solid fa-list-check icon" style="font-size: 40px; color: var(--blue); margin-bottom: 10px;"></i>
+            <h3>Allowed Features</h3>
+            <div class="form-group"><label>Features</label><input type="text" id="featuresInput" placeholder="all"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeFeaturesModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="saveFeatures()">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="generateKeyModal">
+        <div class="modal">
+            <h3>Generate License Keys</h3>
+            <div class="form-group"><label>Count (max 50)</label><input type="number" id="keyCount" value="1" min="1" max="50"></div>
+            <div class="form-group"><label>Expiry</label><input type="datetime-local" id="keyExpiry" style="color-scheme: dark;"></div>
+            <div class="modal-actions">
+                <button class="btn btn-cancel" onclick="closeGenerateKeyModal()">Cancel</button>
+                <button class="btn btn-primary" onclick="generateKeys()">Generate</button>
+            </div>
+        </div>
     </div>
 
     <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
     <script>
-        const API_URL = window.location.origin;
-        document.getElementById('hostLabel').textContent = API_URL;
-
-        let ADMIN_PASSWORD = sessionStorage.getItem('adminPassword') || '';
-        let apps = [];
+        const API_URL = "https://axrfserver-production.up.railway.app";
+        let ADMIN_PASSWORD = localStorage.getItem('adminPassword');
+        let DISCORD_USER = localStorage.getItem('discord_user');
+        let userToDeleteId = null;
+        let userToResetHwidId = null;
+        let userIdForFeatures = null;
         let currentAppId = null;
         let currentAppPaused = 0;
         let flaggedOnly = false;
 
+        if (!ADMIN_PASSWORD && !DISCORD_USER) {
+            window.location.href = 'login.html';
+        }
+
         particlesJS("particles-js", {
-            particles: {
-                number: { value: 55, density: { enable: true, value_area: 800 } },
-                color: { value: "#ff0000" },
-                shape: { type: "circle" },
-                opacity: { value: 0.35 },
-                size: { value: 3, random: true },
-                line_linked: { enable: true, distance: 150, color: "#ff0000", opacity: 0.25, width: 1 },
-                move: { enable: true, speed: 1.8 }
+            "particles": {
+                "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+                "color": { "value": "#ff0000" },
+                "shape": { "type": "circle" },
+                "opacity": { "value": 0.4, "random": false, "anim": { "enable": false } },
+                "size": { "value": 3, "random": true, "anim": { "enable": false } },
+                "line_linked": { "enable": true, "distance": 150, "color": "#ff0000", "opacity": 0.3, "width": 1 },
+                "move": { "enable": true, "speed": 2, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false }
             },
-            interactivity: { events: { onhover: { enable: true, mode: "grab" } } },
-            retina_detect: true
+            "interactivity": {
+                "detect_on": "canvas",
+                "events": { "onhover": { "enable": true, "mode": "grab" }, "onclick": { "enable": true, "mode": "push" } },
+                "modes": { "grab": { "distance": 140, "line_linked": { "opacity": 1 } } }
+            },
+            "retina_detect": true
         });
 
-        function showToast(title, msg) {
-            document.getElementById('toastTitle').textContent = title;
-            document.getElementById('toastMsg').innerHTML = msg;
-            const el = document.getElementById('toast');
-            el.classList.add('show');
-            setTimeout(() => el.classList.remove('show'), 4000);
-        }
-
-        function copyText(id) {
-            navigator.clipboard?.writeText(document.getElementById(id).textContent || '');
-            showToast('Copied', 'Copied to clipboard.');
-        }
-
-        async function api(path, opts = {}) {
-            const res = await fetch(`${API_URL}${path}`, {
-                ...opts,
-                headers: {
-                    'Content-Type': 'application/json',
-                    'x-admin-password': ADMIN_PASSWORD,
-                    ...(opts.headers || {})
-                }
-            });
-            if (res.status === 401 || res.status === 503) {
-                logout();
-                throw new Error('Unauthorized');
-            }
-            return res;
-        }
-
-        async function handleLogin(e) {
-            e.preventDefault();
-            ADMIN_PASSWORD = document.getElementById('loginPassword').value.trim();
-            try {
-                const res = await api('/api/admin/apps');
-                if (!res.ok) throw new Error();
-                sessionStorage.setItem('adminPassword', ADMIN_PASSWORD);
-                document.getElementById('loginOverlay').style.display = 'none';
-                document.getElementById('appDashboard').style.display = 'flex';
-                await loadApps();
-            } catch {
-                ADMIN_PASSWORD = '';
-                sessionStorage.removeItem('adminPassword');
-                document.getElementById('loginError').textContent = 'Invalid admin password.';
-            }
-        }
-
         function logout() {
-            sessionStorage.removeItem('adminPassword');
-            ADMIN_PASSWORD = '';
-            document.getElementById('appDashboard').style.display = 'none';
-            document.getElementById('loginOverlay').style.display = 'flex';
+            localStorage.removeItem('adminPassword');
+            localStorage.removeItem('discord_user');
+            window.location.href = 'login.html';
         }
 
-        function toggleAppDropdown() { document.getElementById('appDropdown').classList.toggle('show'); }
-        function openCreateUserModal() { if (!currentAppId) return showToast('Info', 'Create an app first.'); document.getElementById('createUserModal').style.display = 'flex'; }
-        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+        function toggleAppDropdown() {
+            document.getElementById('appDropdown').classList.toggle('show');
+        }
 
         function showPage(page) {
-            ['info', 'users', 'hwidbans', 'logs'].forEach(p => {
-                document.getElementById('page' + p.charAt(0).toUpperCase() + p.slice(1)).style.display = p === page ? 'block' : 'none';
-                document.getElementById('nav-' + p).classList.toggle('active', p === page);
-            });
-            if (page === 'users') { loadUsers(); loadKeys(); }
-            if (page === 'hwidbans') loadHwidBans();
-            if (page === 'logs') loadLogs();
+            if (page === 'info') {
+                document.getElementById('pageInfo').style.display = 'block';
+                document.getElementById('pageUsers').style.display = 'none';
+                document.getElementById('pageHwidbans').style.display = 'none';
+                document.getElementById('nav-info').classList.add('active');
+                document.getElementById('nav-users').classList.remove('active');
+                document.getElementById('nav-hwidbans').classList.remove('active');
+            } else if (page === 'users') {
+                document.getElementById('pageInfo').style.display = 'none';
+                document.getElementById('pageUsers').style.display = 'block';
+                document.getElementById('pageHwidbans').style.display = 'none';
+                document.getElementById('nav-info').classList.remove('active');
+                document.getElementById('nav-users').classList.add('active');
+                document.getElementById('nav-hwidbans').classList.remove('active');
+                loadUsers();
+                loadKeys();
+            } else {
+                document.getElementById('pageInfo').style.display = 'none';
+                document.getElementById('pageUsers').style.display = 'none';
+                document.getElementById('pageHwidbans').style.display = 'block';
+                document.getElementById('nav-info').classList.remove('active');
+                document.getElementById('nav-users').classList.remove('active');
+                document.getElementById('nav-hwidbans').classList.add('active');
+                loadHwidBans();
+            }
         }
 
         async function loadApps() {
-            const res = await api('/api/admin/apps');
-            apps = await res.json();
-            const dd = document.getElementById('appDropdown');
-            dd.innerHTML = '';
-            apps.forEach(a => {
-                const div = document.createElement('div');
-                div.textContent = a.name;
-                div.onclick = () => { selectApp(a); dd.classList.remove('show'); };
-                dd.appendChild(div);
-            });
-            const add = document.createElement('div');
-            add.className = 'add-app-btn';
-            add.innerHTML = '<i class="fa-solid fa-plus"></i> Create New App';
-            add.onclick = (ev) => { ev.stopPropagation(); dd.classList.remove('show'); document.getElementById('createAppModal').style.display = 'flex'; };
-            dd.appendChild(add);
+            try {
+                const res = await fetch(`${API_URL}/api/admin/apps`, {
+                    headers: { 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" }
+                });
+                const apps = await res.json();
+                
+                const dropdown = document.getElementById('appDropdown');
+                dropdown.innerHTML = "";
+                
+                if (apps.length === 0) {
+                    dropdown.innerHTML = `<div style="color: var(--text-muted); text-align: center; padding: 15px;">No apps found</div>`;
+                    document.getElementById('currentAppName').innerText = "No Apps";
+                } else {
+                    apps.forEach(app => {
+                        dropdown.innerHTML += `<div onclick="selectApp(${app.id}, '${app.name}', '${app.ownerid}', '${app.secret}', '${app.version}', ${app.paused || 0})">${app.name}</div>`;
+                    });
+                }
 
-            if (apps.length) {
-                const found = apps.find(a => a.id === currentAppId) || apps[0];
-                selectApp(found);
-            } else {
-                currentAppId = null;
-                document.getElementById('currentAppName').textContent = 'No Apps';
-            }
+                dropdown.innerHTML += `
+                    <div class="add-app-btn" onclick="event.stopPropagation(); openCreateAppModal();">
+                        <i class="fa-solid fa-plus"></i> Create New App
+                    </div>
+                `;
+
+                if (!currentAppId && apps.length > 0) {
+                    selectApp(apps[0].id, apps[0].name, apps[0].ownerid, apps[0].secret, apps[0].version, apps[0].paused || 0);
+                }
+            } catch (e) { console.error("Failed to load apps."); }
         }
 
-        function selectApp(app) {
-            currentAppId = app.id;
-            currentAppPaused = app.paused || 0;
-            document.getElementById('currentAppName').textContent = app.name;
-            document.getElementById('infoHeaderName').textContent = app.name;
-            document.getElementById('usersHeaderName').textContent = `(${app.name})`;
-            document.getElementById('infoName').textContent = app.name;
-            document.getElementById('infoOwnerId').textContent = app.ownerid || 'N/A';
-            document.getElementById('infoSecret').textContent = app.secret || 'N/A';
-            document.getElementById('infoVersion').textContent = app.version || '1.0';
-            const btn = document.getElementById('pauseBtn');
-            btn.style.background = currentAppPaused === 1 ? '#22c55e' : '#f59e0b';
-            btn.innerHTML = currentAppPaused === 1 ? '<i class="fa-solid fa-play"></i> Resume App' : '<i class="fa-solid fa-pause"></i> Pause App';
+        function selectApp(id, name, ownerid, secret, version, paused) {
+            currentAppId = id;
+            currentAppPaused = paused || 0;
+            document.getElementById('currentAppName').innerText = name;
+            document.getElementById('infoHeaderName').innerText = name;
+            document.getElementById('usersHeaderName').innerText = `(${name})`;
+            document.getElementById('appDropdown').classList.remove('show');
+            document.getElementById('infoName').innerText = name;
+            document.getElementById('infoOwnerId').innerText = ownerid || 'N/A';
+            document.getElementById('infoSecret').innerText = secret || 'N/A';
+            document.getElementById('infoVersion').innerText = version || '1.0';
+            updatePauseBtn();
+            showPage('info');
             loadUsers();
             loadKeys();
         }
 
-        async function createApp(e) {
-            e.preventDefault();
-            const name = document.getElementById('newAppName').value.trim();
-            const res = await api('/api/admin/apps', { method: 'POST', body: JSON.stringify({ name }) });
-            const data = await res.json();
-            if (data.success) {
-                closeModal('createAppModal');
-                currentAppId = data.id;
-                await loadApps();
-                showPage('info');
-                showToast('App Created', `OwnerID: <b>${data.ownerid}</b>`);
+        function updatePauseBtn() {
+            const btn = document.getElementById('pauseBtn');
+            if (!btn) return;
+            if (currentAppPaused === 1) {
+                btn.style.background = '#22c55e';
+                btn.innerHTML = '<i class="fa-solid fa-play"></i> Resume App';
+            } else {
+                btn.style.background = '#f59e0b';
+                btn.innerHTML = '<i class="fa-solid fa-pause"></i> Pause App';
             }
         }
 
         async function togglePause() {
             if (!currentAppId) return;
-            const next = currentAppPaused === 1 ? 0 : 1;
-            await api(`/api/admin/apps/${currentAppId}/pause`, { method: 'POST', body: JSON.stringify({ paused: !!next }) });
-            await loadApps();
-            showToast('Updated', next ? 'App paused.' : 'App resumed.');
+            const newState = currentAppPaused === 1 ? 0 : 1;
+            try {
+                const res = await fetch(`${API_URL}/api/admin/apps/${currentAppId}/pause`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ paused: newState })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    currentAppPaused = newState;
+                    updatePauseBtn();
+                    showToast(newState ? "App Paused" : "App Resumed", newState ? "All users are locked out." : "Users can login again.");
+                }
+            } catch (e) { alert("Error: " + e.message); }
         }
 
-        async function deleteCurrentApp() {
-            if (!currentAppId) return;
-            await api(`/api/admin/apps/${currentAppId}`, { method: 'DELETE' });
-            currentAppId = null;
-            await loadApps();
-            showToast('Deleted', 'App deleted.');
+        function copyToClipboard(elementId) {
+            const text = document.getElementById(elementId).innerText;
+            navigator.clipboard.writeText(text);
+            showToast("Copied!", `Text copied to clipboard: <b>${text}</b>`);
         }
 
-        async function createUser(e) {
-            e.preventDefault();
-            const expRaw = document.getElementById('newExpiry').value;
-            const expiry = expRaw ? expRaw.replace('T', ' ') + ':00' : null;
-            await api('/api/generate', {
-                method: 'POST',
-                body: JSON.stringify({
-                    app_id: currentAppId,
-                    username: document.getElementById('newUsername').value.trim(),
-                    password: document.getElementById('newPassword').value,
-                    tier: document.getElementById('newTier').value,
-                    expiry,
-                    hwid: document.getElementById('hwidLock').checked ? '1' : '0'
-                })
-            });
-            closeModal('createUserModal');
-            loadUsers();
-            showToast('Created', 'User created.');
+        function openModal() {
+            document.getElementById('createUserModal').style.display = 'flex';
+            let tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            document.getElementById('newExpiry').value = tomorrow.toISOString().slice(0, 16);
         }
+        function closeModal() { document.getElementById('createUserModal').style.display = 'none'; }
+        function openCreateAppModal() { document.getElementById('createAppModal').style.display = 'flex'; document.getElementById('appDropdown').classList.remove('show'); }
+        function closeCreateAppModal() { document.getElementById('createAppModal').style.display = 'none'; }
+        function openDeleteAppModal() { if (!currentAppId) return; document.getElementById('deleteAppModal').style.display = 'flex'; }
+        function closeDeleteAppModal() { document.getElementById('deleteAppModal').style.display = 'none'; }
+        function openResetHwidModal(id) { userToResetHwidId = id; document.getElementById('resetHwidModal').style.display = 'flex'; }
+        function closeResetHwidModal() { userToResetHwidId = null; document.getElementById('resetHwidModal').style.display = 'none'; }
+        function openFeaturesModal(id, current) { userIdForFeatures = id; document.getElementById('featuresInput').value = current || 'all'; document.getElementById('featuresModal').style.display = 'flex'; }
+        function closeFeaturesModal() { userIdForFeatures = null; document.getElementById('featuresModal').style.display = 'none'; }
+        function openGenerateKeyModal() { document.getElementById('generateKeyModal').style.display = 'flex'; }
+        function closeGenerateKeyModal() { document.getElementById('generateKeyModal').style.display = 'none'; }
+
+        function showToast(title, msg) {
+            const toast = document.getElementById('toast');
+            document.querySelector('#toast .title').innerText = title;
+            document.getElementById('toastMsg').innerHTML = msg;
+            toast.classList.add('show');
+            setTimeout(() => { toast.classList.remove('show'); }, 5000);
+        }
+        function closeToast() { document.getElementById('toast').classList.remove('show'); }
 
         function toggleFlaggedFilter() {
             flaggedOnly = !flaggedOnly;
-            document.getElementById('flaggedFilterBtn').style.background = flaggedOnly ? '#dc2626' : '';
+            document.getElementById('flaggedFilterBtn').style.background = flaggedOnly ? '#dc2626' : '#7f1d1d';
             loadUsers();
         }
 
-        async function loadUsers() {
+        async function createApp(e) {
+            if(e) e.preventDefault();
+            const name = document.getElementById('newAppName').value;
+            if (!name) return alert("App name is required!");
+            try {
+                const res = await fetch(`${API_URL}/api/admin/apps`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ name })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("App Created Successfully!", `OwnerID: <b>${data.ownerid}</b><br>Secret: <b>${data.secret}</b><br>Version: <b>${data.version}</b>`);
+                    closeCreateAppModal();
+                    loadApps();
+                } else alert("Server Error: " + JSON.stringify(data));
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function confirmDeleteApp() {
             if (!currentAppId) return;
-            const q = (document.getElementById('searchInput').value || '').toLowerCase();
-            const res = await api(`/api/admin/users/${currentAppId}`);
-            let users = await res.json();
-            if (flaggedOnly) users = users.filter(u => u.flagged === 1 || u.banned === 1);
-            if (q) users = users.filter(u => (u.username || '').toLowerCase().includes(q));
-            document.getElementById('usersGrid').innerHTML = users.map(u => `
-                <div class="user-card">
-                    <div class="user-card-header">
-                        <div class="username">${u.username} <span class="status-badge tier">${u.tier || 'lite'}</span></div>
-                        <div class="status-badge ${u.banned === 1 ? 'banned' : ''}">${u.banned === 1 ? 'BANNED' : 'Active'}</div>
-                    </div>
-                    <div class="user-details">
-                        <div class="detail-item">Expiry<span>${u.expiry_date || 'Lifetime'}</span></div>
-                        <div class="detail-item">Last IP<span>${u.last_ip || 'N/A'}</span></div>
-                        <div class="detail-item full">HWID<span>${u.hwid || 'Not bound'}</span></div>
-                    </div>
-                    <div class="card-actions">
-                        ${u.banned === 1
-                            ? `<button class="btn-unban" onclick="unbanUser(${u.id})">Unban</button>`
-                            : `<button class="btn-delete" onclick="banUser(${u.id})">Ban & Revoke</button>`}
-                        <button class="btn-reset" onclick="resetHwid(${u.id})">Reset HWID</button>
-                        <button class="btn-delete" onclick="deleteUser(${u.id})">Delete</button>
-                    </div>
-                </div>
-            `).join('') || '<div style="color:var(--text-muted);">No users found.</div>';
+            try {
+                const res = await fetch(`${API_URL}/api/admin/apps/${currentAppId}`, {
+                    method: 'DELETE',
+                    headers: { 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" }
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("App Deleted!", "Application has been deleted.");
+                    closeDeleteAppModal();
+                    currentAppId = null;
+                    loadApps();
+                } else alert("Error deleting app: " + (data.error || "Unknown"));
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function createUser(e) {
+            if(e) e.preventDefault();
+            const key = document.getElementById('newKey').value.trim();
+            const username = document.getElementById('newUsername').value;
+            const password = document.getElementById('newPassword').value;
+            let expiry = document.getElementById('newExpiry').value;
+            const hwidLock = document.getElementById('hwidLock').checked;
+            const features = document.getElementById('newFeatures').value.trim() || 'all';
+            if (!username) return alert("Username is required!");
+            if (!password) return alert("Password is required!");
+            if (expiry) expiry = expiry.replace('T', ' ') + ":00";
+            if (!currentAppId) return alert("No app selected!");
+            try {
+                const res = await fetch(`${API_URL}/api/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ app_id: currentAppId, username, password, expiry, hwid: hwidLock ? "1" : "0", allowed_features: features, key: key || undefined })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("User Created!", `User: <b>${username}</b> | Pass: <b>${password}</b>${key ? '<br>Key: <code>' + key + '</code>' : ''}`);
+                    closeModal();
+                    loadUsers();
+                    loadKeys();
+                } else alert("Server Error: " + JSON.stringify(data));
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        function openDeleteModal(id) { userToDeleteId = id; document.getElementById('deleteModal').style.display = 'flex'; }
+        function closeDeleteModal() { userToDeleteId = null; document.getElementById('deleteModal').style.display = 'none'; }
+
+        async function confirmDelete() {
+            if (!userToDeleteId) return;
+            try {
+                const res = await fetch(`${API_URL}/api/admin/delete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ id: userToDeleteId })
+                });
+                const data = await res.json();
+                if (data.success) { closeDeleteModal(); loadUsers(); }
+                else alert("Error deleting user");
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function confirmResetHwid() {
+            if (!userToResetHwidId) return;
+            try {
+                const res = await fetch(`${API_URL}/api/admin/reset_hwid`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ id: userToResetHwidId })
+                });
+                const data = await res.json();
+                if (data.success) { showToast("HWID Reset!", "The user can now login from a new PC."); closeResetHwidModal(); loadUsers(); }
+                else alert("Error resetting HWID");
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function unbanUser(id) {
+            try {
+                const res = await fetch(`${API_URL}/api/admin/unban`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ id })
+                });
+                const data = await res.json();
+                if (data.success) { showToast("User Unbanned", "The user can login again."); loadUsers(); }
+                else alert("Error unbanning user");
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function saveFeatures() {
+            const val = document.getElementById('featuresInput').value.trim() || 'all';
+            try {
+                const res = await fetch(`${API_URL}/api/admin/set_features`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ id: userIdForFeatures, allowed_features: val })
+                });
+                const data = await res.json();
+                if (data.success) { showToast("Features Updated", "User features saved."); closeFeaturesModal(); loadUsers(); }
+                else alert("Error saving features");
+            } catch (e) { alert("Server error: " + e.message); }
+        }
+
+        async function generateKeys() {
+            const count = parseInt(document.getElementById('keyCount').value) || 1;
+            let expiry = document.getElementById('keyExpiry').value;
+            if (expiry) expiry = expiry.replace('T', ' ') + ":00";
+            if (!currentAppId) return alert("No app selected!");
+            try {
+                const res = await fetch(`${API_URL}/api/admin/generate_key`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ app_id: currentAppId, count, expiry: expiry || '' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showToast("Keys Generated!", `Generated <b>${data.keys.length}</b> key(s):<br>${data.keys.map(k => `<code>${k}</code>`).join('<br>')}`);
+                    closeGenerateKeyModal();
+                    loadKeys();
+                } else alert("Error: " + JSON.stringify(data));
+            } catch (e) { alert("Error: " + e.message); }
         }
 
         async function loadKeys() {
             if (!currentAppId) return;
-            const res = await api(`/api/admin/keys/${currentAppId}`);
-            const keys = await res.json();
-            document.getElementById('keysGrid').innerHTML = keys.map(k => `
-                <div class="user-card">
-                    <div class="user-card-header"><code>${k.key}</code><span class="status-badge ${k.used === 1 ? 'banned' : ''}">${k.used === 1 ? 'USED' : 'AVAILABLE'}</span></div>
-                    <div style="font-size:12px;color:var(--text-muted);">Expiry: ${k.expiry_date || 'Lifetime'}</div>
-                </div>
-            `).join('') || '<div style="color:var(--text-muted);">No keys yet.</div>';
+            try {
+                const res = await fetch(`${API_URL}/api/admin/keys/${currentAppId}`, {
+                    headers: { 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" }
+                });
+                const keys = await res.json();
+                const grid = document.getElementById('keysGrid');
+                grid.innerHTML = "";
+                if (keys.length === 0) {
+                    grid.innerHTML = `<div style="color: var(--text-muted); padding: 20px;">No keys yet.</div>`;
+                    return;
+                }
+                keys.forEach(k => {
+                    const usedBadge = k.used === 1
+                        ? `<div class="status-badge banned">USED${k.used_by ? ` by ${k.used_by}` : ''}</div>`
+                        : `<div class="status-badge">AVAILABLE</div>`;
+                    const expiryInfo = k.expiry_date
+                        ? `<div class="detail-item">Expiry <span>${k.expiry_date}</span></div>`
+                        : `<div class="detail-item">Expiry <span style="color:#22c55e;">Lifetime</span></div>`;
+                    grid.innerHTML += `
+                        <div class="user-card">
+                            <div class="user-card-header">
+                                <div class="username" style="font-family: monospace;">${k.key}</div>
+                                ${usedBadge}
+                            </div>
+                            <div class="user-details">
+                                <div class="detail-item full">Created <span>${k.created_at || 'N/A'}</span></div>
+                                ${expiryInfo}
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-reset" onclick="copyText('${k.key}')"><i class="fa-solid fa-copy"></i> Copy</button>
+                                <button class="btn-reset" onclick="editKeyExpiry('${k.key}', '${k.expiry_date || ''}')"><i class="fa-solid fa-calendar"></i> Set Expiry</button>
+                                <button class="btn-delete" onclick="deleteKey('${k.key}')"><i class="fa-solid fa-trash"></i> Delete</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
         }
 
-        async function generateKeys() {
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            showToast("Copied!", `<code>${text}</code>`);
+        }
+
+        async function deleteKey(key) {
+            try {
+                const res = await fetch(`${API_URL}/api/admin/delete_key`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ key })
+                });
+                const data = await res.json();
+                if (data.success) { loadKeys(); } else alert("Error");
+            } catch (e) { alert("Error: " + e.message); }
+        }
+
+        function editKeyExpiry(key, current) {
+            const newVal = prompt("Enter expiry (YYYY-MM-DD HH:MM:SS, or empty for lifetime):", current || "");
+            if (newVal === null) return;
+            fetch(`${API_URL}/api/admin/set_key_expiry`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                body: JSON.stringify({ key, expiry: newVal.trim() })
+            }).then(r => r.json()).then(data => {
+                if (data.success) { loadKeys(); showToast("Expiry Updated", `Key ${key} expiry set.`); }
+                else alert("Error");
+            });
+        }
+
+        async function loadUsers() {
             if (!currentAppId) return;
-            await api('/api/admin/generate_key', { method: 'POST', body: JSON.stringify({ app_id: currentAppId, count: 5 }) });
-            loadKeys();
-            showToast('Keys', 'Generated 5 keys.');
+            try {
+                const res = await fetch(`${API_URL}/api/admin/users/${currentAppId}`, {
+                    headers: { 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" }
+                });
+                let users = await res.json();
+                if (flaggedOnly) users = users.filter(u => u.flagged === 1 || u.banned === 1);
+                const grid = document.getElementById('usersGrid');
+                grid.innerHTML = "";
+                if (users.length === 0) {
+                    grid.innerHTML = `<div style="color: var(--text-muted); padding: 20px;">No users found.</div>`;
+                    return;
+                }
+                users.forEach(user => {
+                    let expiryDate = user.expiry_date ? user.expiry_date : "Lifetime";
+                    let isExpired = false;
+                    if (user.expiry_date && new Date(user.expiry_date.replace(' ', 'T')) < new Date()) isExpired = true;
+                    let hwidStatus = "No";
+                    if (user.hwid === "PENDING" || (user.hwid && user.hwid !== "NO_HWID")) hwidStatus = "Yes";
+                    let hwidDisplay = (user.hwid && user.hwid !== "NO_HWID" && user.hwid !== "PENDING") ? user.hwid : "Not bound";
+                    let displayName = user.username ? user.username : "N/A";
+                    let toolsList = user.detected_tools ? user.detected_tools.split(',').filter(t => t).join(', ') : 'None';
+                    let toolsColor = toolsList !== 'None' ? '#ef4444' : '#22c55e';
+                    let bannedBadge = user.banned === 1 ? '<div class="status-badge banned">BANNED</div>' : '';
+                    let flaggedBadge = user.flagged === 1 && user.banned !== 1 ? '<div class="status-badge flagged">FLAGGED</div>' : '';
+                    grid.innerHTML += `
+                        <div class="user-card">
+                            <div class="user-card-header">
+                                <div class="username" style="text-transform: uppercase;">${displayName} ${bannedBadge} ${flaggedBadge}</div>
+                                <div class="status-badge ${isExpired ? 'expired' : ''}">${isExpired ? 'Expired' : 'Active'}</div>
+                            </div>
+                            <div class="user-details">
+                                <div class="detail-item">Created <span>${user.created_at ? user.created_at.split(' ')[0] : 'N/A'}</span></div>
+                                <div class="detail-item">Expiry <span>${expiryDate}</span></div>
+                                <div class="detail-item">HWID Affected <span>${hwidStatus}</span></div>
+                                <div class="detail-item">Password <span>${user.password}</span></div>
+                                <div class="detail-item full">HWID Value <span style="font-size:10px;">${hwidDisplay}</span></div>
+                                <div class="detail-item full">Tools Detected <span style="color:${toolsColor};">${toolsList}</span></div>
+                                <div class="detail-item full">Features <span>${user.allowed_features || 'all'}</span></div>
+                                <div class="detail-item">Last IP <span>${user.last_ip || 'N/A'}</span></div>
+                                <div class="detail-item">Last Login <span>${user.last_login || 'N/A'}</span></div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-delete" onclick="openDeleteModal(${user.id})"><i class="fa-solid fa-trash"></i> Delete</button>
+                                <button class="btn-reset" onclick="openResetHwidModal(${user.id})"><i class="fa-solid fa-rotate-right"></i> Reset HWID</button>
+                                <button class="btn-reset" onclick="openFeaturesModal(${user.id}, '${user.allowed_features || 'all'}')"><i class="fa-solid fa-list-check"></i> Features</button>
+                                ${user.banned === 1 ? `<button class="btn-unban" onclick="unbanUser(${user.id})"><i class="fa-solid fa-unlock"></i> Unban</button>` : ''}
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error("Failed to load users."); }
         }
 
         async function loadHwidBans() {
-            const res = await api('/api/admin/hwid_bans');
-            const bans = await res.json();
-            document.getElementById('hwidBansGrid').innerHTML = bans.map(b => `
-                <div class="user-card">
-                    <div class="user-card-header"><strong>HWID BAN</strong><span class="status-badge banned">PERMANENT</span></div>
-                    <div style="font-size:12px;word-break:break-all;">${b.hwid}</div>
-                    <div class="card-actions"><button class="btn-unban" onclick="unbanHwid('${b.hwid}')">Unban HWID</button></div>
-                </div>
-            `).join('') || '<div style="color:var(--text-muted);">No HWID bans.</div>';
+            try {
+                const res = await fetch(`${API_URL}/api/admin/hwid_bans`, {
+                    headers: { 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" }
+                });
+                const bans = await res.json();
+                const grid = document.getElementById('hwidBansGrid');
+                grid.innerHTML = "";
+                if (bans.length === 0) {
+                    grid.innerHTML = `<div style="color: var(--text-muted); padding: 20px;">No HWID bans.</div>`;
+                    return;
+                }
+                bans.forEach(ban => {
+                    grid.innerHTML += `
+                        <div class="user-card">
+                            <div class="user-card-header">
+                                <div class="username">HWID BANNED</div>
+                                <div class="status-badge banned">PERMANENT</div>
+                            </div>
+                            <div class="user-details">
+                                <div class="detail-item full">HWID <span style="font-size:10px;">${ban.hwid}</span></div>
+                                <div class="detail-item full">Reason <span style="color:#ef4444;">${ban.reason || 'N/A'}</span></div>
+                                <div class="detail-item">Banned At <span>${ban.banned_at || 'N/A'}</span></div>
+                                <div class="detail-item">By <span>${ban.banned_by || 'auto'}</span></div>
+                            </div>
+                            <div class="card-actions">
+                                <button class="btn-unban" onclick="unbanHwid('${ban.hwid}')"><i class="fa-solid fa-unlock"></i> Unban HWID</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            } catch (e) { console.error(e); }
         }
 
-        async function loadLogs() {
-            const res = await api('/api/admin/audit_logs');
-            const logs = await res.json();
-            document.getElementById('logsBox').innerHTML = logs.map(l => `
-                <div class="log-item"><strong>[${l.created_at}] ${l.event}</strong> — ${l.meta_json}</div>
-            `).join('') || 'No audit logs.';
+        async function unbanHwid(hwid) {
+            try {
+                const res = await fetch(`${API_URL}/api/admin/unban_hwid`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASSWORD || "APOSTADO99" },
+                    body: JSON.stringify({ hwid })
+                });
+                const data = await res.json();
+                if (data.success) { showToast("HWID Unbanned", "User can login again from this PC."); loadHwidBans(); }
+                else alert("Error unbanning HWID");
+            } catch (e) { alert("Error: " + e.message); }
         }
 
-        async function banUser(id) { await api('/api/admin/ban', { method: 'POST', body: JSON.stringify({ id, reason: 'Banned from panel' }) }); loadUsers(); }
-        async function unbanUser(id) { await api('/api/admin/unban', { method: 'POST', body: JSON.stringify({ id }) }); loadUsers(); }
-        async function resetHwid(id) { await api('/api/admin/reset_hwid', { method: 'POST', body: JSON.stringify({ id }) }); loadUsers(); }
-        async function deleteUser(id) { await api('/api/admin/delete', { method: 'POST', body: JSON.stringify({ id }) }); loadUsers(); }
-        async function unbanHwid(hwid) { await api('/api/admin/unban_hwid', { method: 'POST', body: JSON.stringify({ hwid }) }); loadHwidBans(); }
-
-        if (ADMIN_PASSWORD) {
-            document.getElementById('loginOverlay').style.display = 'none';
-            document.getElementById('appDashboard').style.display = 'flex';
-            loadApps();
-        }
+        if (ADMIN_PASSWORD || DISCORD_USER) loadApps();
+        if (ADMIN_PASSWORD && !DISCORD_USER) document.getElementById('adminProfile').style.display = 'flex';
     </script>
 </body>
 </html>

@@ -20,8 +20,7 @@ const MULTI_ACCOUNT_THRESHOLD = 3;
 const HWID_CHANGE_THRESHOLD = 3;
 const CURRENT_VERSION = "1.4.6";
 
-// ═══ BEDEL HNA: l'hash dyalk (sha256 dyal l'exe, lowercase) ═══
-const EXPECTED_EXE_HASH = "7590897893193A753AB4C6D947839C16C533DA42E591E5C691A10AFE6F77280E";
+const EXPECTED_EXE_HASH = "1F89E4E51D65B208321499876550F9A90D5BE80EA8F97448DE99F62D012C50A2";
 
 const dbPath = process.env.RAILWAY_ENVIRONMENT ? '/var/data/auth.db' : './auth.db';
 const db = new sqlite3.Database(dbPath);
@@ -198,6 +197,33 @@ app.use(express.static(__dirname));
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'login.html'));
+});
+
+// ═══════════════ PRODUCTS ACCESS ═══════════════
+app.post('/api/products', (req, res) => {
+    const { token } = req.body;
+    if (!token) return res.status(400).json({ error: "No token" });
+    try {
+        const payload = jwt.verify(token, JWT_SECRET);
+        db.get(`SELECT * FROM users WHERE id = ?`, [payload.uid], (err, row) => {
+            if (!row || row.banned === 1) return res.status(403).json({ error: "Access denied" });
+
+            const allowed = (row.allowed_features || "all").toLowerCase();
+            const list = allowed === "all" ? ["precision", "fpsunlocker", "skin", "fullpack"]
+                                           : allowed.split(',').map(s => s.trim().toLowerCase());
+
+            const products = {
+                precision:   { name: "PRECISION",    online: list.includes("precision")   || list.includes("fullpack") },
+                fpsunlocker: { name: "FPS UNLOCKER", online: list.includes("fpsunlocker") || list.includes("fullpack") },
+                skin:        { name: "SKIN CHANGER", online: list.includes("skin")        || list.includes("fullpack") },
+                fullpack:    { name: "FULL PACK",    online: list.includes("fullpack") }
+            };
+
+            res.json({ success: true, products });
+        });
+    } catch (e) {
+        res.status(401).json({ error: "Invalid token" });
+    }
 });
 
 // ═══════════════ LOGIN ═══════════════

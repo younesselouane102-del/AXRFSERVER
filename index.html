@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASXXHRAAF | Admin Panel</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #09090b;
+      --panel: #111115;
+      --card: #16161c;
+      --border: #27272f;
+      --text: #f4f4f6;
+      --muted: #9ca3af;
+      --accent: #ef4444;
+      --accent-h: #dc2626;
+      --green: #22c55e;
+      --yellow: #eab308;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top right, rgba(239,68,68,.12), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* LOGIN VIEW */
+    #loginView {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      box-shadow: 0 24px 60px rgba(0,0,0,.55);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .brand i { color: var(--accent); }
+    .sub { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 500; }
+    .field input, .field select {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 8px;
+      outline: none;
+      font-size: 14px;
+    }
+    .field input:focus, .field select:focus { border-color: var(--accent); }
+    .err { color: var(--accent); font-size: 12px; min-height: 18px; margin-bottom: 8px; }
+
+    /* APP SHELL */
+    #appView { display: none; min-height: 100vh; }
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 255px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .app-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin: 10px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 13px;
+    }
+    .dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      z-index: 50;
+      overflow: hidden;
+    }
+    .dropdown.open { display: block; }
+    .dropdown div { padding: 10px 12px; font-size: 13px; border-bottom: 1px solid var(--border); }
+    .dropdown div:last-child { border-bottom: none; }
+    .dropdown div:hover { background: rgba(255,255,255,.04); }
+    .nav {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 8px;
+      color: var(--muted); font-size: 14px; cursor: pointer;
+    }
+    .nav.active, .nav:hover { background: var(--card); color: var(--text); }
+    .main { flex: 1; display: flex; flex-direction: column; }
+    .topbar {
+      height: 64px;
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(9,9,11,.8);
+      backdrop-filter: blur(8px);
+    }
+    .content { padding: 24px; max-width: 1300px; width: 100%; margin: 0 auto; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .stat small { color: var(--muted); font-size: 12px; }
+    .stat strong { display: block; font-size: 22px; margin-top: 6px; }
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-h); }
+    .btn-green { border-color: rgba(34,197,94,.4); color: var(--green); }
+    .btn-blue { border-color: rgba(59,130,246,.4); color: var(--blue); }
+    .btn-red { border-color: rgba(239,68,68,.4); color: var(--accent); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .b-ok { background: rgba(34,197,94,.14); color: var(--green); }
+    .b-ban { background: rgba(239,68,68,.16); color: var(--accent); }
+    .b-tier { background: rgba(59,130,246,.16); color: #93c5fd; }
+    .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 12px; }
+    .meta small { color: var(--muted); display: block; }
+    .meta span { word-break: break-all; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 10px; }
+    .actions .btn { flex: 1; justify-content: center; padding: 7px 10px; font-size: 12px; }
+    .logs {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 520px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-item { border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--panel);
+      border: 1px solid var(--green);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      transform: translateY(140%);
+      transition: .25s ease;
+      z-index: 200;
+    }
+    .toast.show { transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <!-- ADMIN LOGIN -->
+  <section id="loginView">
+    <form class="login-card" onsubmit="handleAdminLogin(event)">
+      <div class="brand"><i class="fa-solid fa-shield-halved"></i> ASXXHRAAF</div>
+      <p class="sub">Sign in with your Railway <code>ADMIN_PASSWORD</code>.</p>
+      <div class="field">
+        <label>Admin Password</label>
+        <input id="adminPassInput" type="password" required placeholder="Enter ADMIN_PASSWORD" />
+      </div>
+      <div class="err" id="loginErr"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;" type="submit">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+  </section>
+
+  <!-- DASHBOARD -->
+  <section id="appView">
+    <div class="shell">
+      <aside class="sidebar">
+        <div class="brand" style="padding:0 8px;"><i class="fa-solid fa-shield-halved"></i> ASXXHRAAF</div>
+        <div class="app-box" onclick="toggleDropdown()">
+          <span id="currentAppLabel">Select App</span>
+          <i class="fa-solid fa-chevron-down" style="font-size:11px;"></i>
+          <div class="dropdown" id="appDropdown"></div>
+        </div>
+        <div class="nav active" id="nav-users" onclick="switchTab('users')"><i class="fa-solid fa-users"></i> Users</div>
+        <div class="nav" id="nav-keys" onclick="switchTab('keys')"><i class="fa-solid fa-key"></i> License Keys</div>
+        <div class="nav" id="nav-bans" onclick="switchTab('bans')"><i class="fa-solid fa-ban"></i> HWID Bans</div>
+        <div class="nav" id="nav-logs" onclick="switchTab('logs')"><i class="fa-solid fa-clipboard-list"></i> Audit Logs</div>
+        <div style="margin-top:auto;">
+          <div class="nav" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket"></i> Logout</div>
+        </div>
+      </aside>
+
+      <div class="main">
+        <header class="topbar">
+          <strong id="topbarTitle">Users</strong>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <span class="badge b-ok" id="serverStatus">Connected</span>
+            <button class="btn" onclick="refreshAll()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="stats">
+            <div class="stat"><small>Total Users</small><strong id="statUsers">0</strong></div>
+            <div class="stat"><small>Banned Users</small><strong id="statBanned">0</strong></div>
+            <div class="stat"><small>HWID Bans</small><strong id="statHwidBans">0</strong></div>
+            <div class="stat"><small>Build Mapping</small><strong style="font-size:14px;">lite / pro / full</strong></div>
+          </div>
+
+          <!-- USERS -->
+          <div id="tab-users">
+            <div class="toolbar">
+              <input id="searchUser" class="btn" style="min-width:240px;text-align:left;" placeholder="Search username..." oninput="renderUsers()" />
+              <div style="display:flex;gap:8px;">
+                <button class="btn" onclick="openCreateAppModal()"><i class="fa-solid fa-plus"></i> New App</button>
+                <button class="btn btn-primary" onclick="openCreateUserModal()"><i class="fa-solid fa-user-plus"></i> Create User</button>
+              </div>
+            </div>
+            <div class="grid" id="usersGrid"></div>
+          </div>
+
+          <!-- KEYS -->
+          <div id="tab-keys" style="display:none;">
+            <div class="toolbar">
+              <h3>License Keys</h3>
+              <button class="btn btn-primary" onclick="generateKeys()"><i class="fa-solid fa-key"></i> Generate 5 Keys</button>
+            </div>
+            <div class="grid" id="keysGrid"></div>
+          </div>
+
+          <!-- HWID BANS -->
+          <div id="tab-bans" style="display:none;">
+            <div class="toolbar"><h3>HWID Bans</h3></div>
+            <div class="grid" id="bansGrid"></div>
+          </div>
+
+          <!-- AUDIT LOGS -->
+          <div id="tab-logs" style="display:none;">
+            <div class="toolbar"><h3>Audit Logs</h3></div>
+            <div class="logs" id="logsBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CREATE USER MODAL -->
+  <div class="modal-bg" id="userModal">
+    <form class="modal" onsubmit="submitCreateUser(event)">
+      <h3 style="margin-bottom:14px;">Create User</h3>
+      <div class="field"><label>Username</label><input id="uName" required /></div>
+      <div class="field"><label>Password</label><input id="uPass" type="password" required /></div>
+      <div class="field">
+        <label>Tier / Build Access</label>
+        <select id="uTier">
+          <option value="lite">lite (lite.bin)</option>
+          <option value="pro">pro (lite.bin + pro.bin)</option>
+          <option value="full">full (all builds)</option>
+        </select>
+      </div>
+      <div class="field"><label>Expiry (YYYY-MM-DD HH:MM:SS, optional)</label><input id="uExpiry" placeholder="2027-01-01 00:00:00" /></div>
+      <div class="actions" style="border:none;padding:0;margin-top:12px;">
+        <button type="button" class="btn" onclick="closeModal('userModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- CREATE APP MODAL -->
+  <div class="modal-bg" id="appModal">
+    <form class="modal" onsubmit="submitCreateApp(event)">
+      <h3 style="margin-bottom:14px;">Create Application</h3>
+      <div class="field"><label>App Name</label><input id="appNameInput" required placeholder="4FLAG Application" /></div>
+      <div class="actions" style="border:none;padding:0;margin-top:12px;">
+        <button type="button" class="btn" onclick="closeModal('appModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API = window.location.origin;
+    let adminSecret = sessionStorage.getItem('adminSecret') || '';
+    let apps = [];
+    let currentAppId = null;
+    let usersCache = [];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(`${API}${path}`, {
+        ...opts,
+        headers: {
+          'Content-Type': 'application/json',
+          'x-admin-password': adminSecret,
+          ...(opts.headers || {})
+        }
+      });
+      if (res.status === 401 || res.status === 503) {
+        logoutAdmin();
+        throw new Error('Unauthorized');
+      }
+      return res;
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const pass = document.getElementById('adminPassInput').value.trim();
+      const errEl = document.getElementById('loginErr');
+      errEl.textContent = '';
+      adminSecret = pass;
+      try {
+        const res = await api('/api/admin/apps');
+        if (!res.ok) throw new Error('Invalid password');
+        sessionStorage.setItem('adminSecret', pass);
+        showApp();
+      } catch (err) {
+        adminSecret = '';
+        sessionStorage.removeItem('adminSecret');
+        errEl.textContent = 'Invalid admin password or server unavailable.';
+      }
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem('adminSecret');
+      adminSecret = '';
+      document.getElementById('appView').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+    }
+
+    async function showApp() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      await loadApps();
+      await refreshAll();
+    }
+
+    function toggleDropdown() {
+      document.getElementById('appDropdown').classList.toggle('open');
+    }
+
+    async function loadApps() {
+      const res = await api('/api/admin/apps');
+      apps = await res.json();
+      const dd = document.getElementById('appDropdown');
+      dd.innerHTML = '';
+      apps.forEach(a => {
+        const div = document.createElement('div');
+        div.textContent = a.name;
+        div.onclick = async () => {
+          selectApp(a);
+          dd.classList.remove('open');
+          await refreshAll();
+        };
+        dd.appendChild(div);
+      });
+      if (apps.length && !currentAppId) selectApp(apps[0]);
+      else if (!apps.length) document.getElementById('currentAppLabel').textContent = 'No Apps';
+    }
+
+    function selectApp(app) {
+      currentAppId = app.id;
+      document.getElementById('currentAppLabel').textContent = app.name;
+    }
+
+    function switchTab(tab) {
+      ['users', 'keys', 'bans', 'logs'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+        document.getElementById(`nav-${t}`).classList.toggle('active', t === tab);
+      });
+      document.getElementById('topbarTitle').textContent = tab.toUpperCase();
+    }
+
+    async function refreshAll() {
+      if (currentAppId) {
+        const uRes = await api(`/api/admin/users/${currentAppId}`);
+        usersCache = await uRes.json();
+        renderUsers();
+
+        const kRes = await api(`/api/admin/keys/${currentAppId}`);
+        renderKeys(await kRes.json());
+      }
+      const bRes = await api('/api/admin/hwid_bans');
+      const bans = await bRes.json();
+      renderBans(bans);
+
+      const lRes = await api('/api/admin/audit_logs');
+      renderLogs(await lRes.json());
+
+      document.getElementById('statUsers').textContent = usersCache.length;
+      document.getElementById('statBanned').textContent = usersCache.filter(u => u.banned === 1).length;
+      document.getElementById('statHwidBans').textContent = bans.length;
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById('searchUser').value || '').toLowerCase();
+      const list = usersCache.filter(u => (u.username || '').toLowerCase().includes(q));
+      const grid = document.getElementById('usersGrid');
+      grid.innerHTML = list.map(u => `
+        <div class="card">
+          <div class="row-between">
+            <strong>${u.username}</strong>
+            <div style="display:flex;gap:6px;">
+              <span class="badge b-tier">${u.tier || 'lite'}</span>
+              <span class="badge ${u.banned === 1 ? 'b-ban' : 'b-ok'}">${u.banned === 1 ? 'Banned' : 'Active'}</span>
+            </div>
+          </div>
+          <div class="meta">
+            <div><small>Expiry</small><span>${u.expiry_date || 'Lifetime'}</span></div>
+            <div><small>Last IP</small><span>${u.last_ip || 'N/A'}</span></div>
+            <div style="grid-column:1/-1;"><small>HWID</small><span>${u.hwid || 'Not bound'}</span></div>
+          </div>
+          <div class="actions">
+            ${u.banned === 1
+              ? `<button class="btn btn-green" onclick="unbanUser(${u.id})"><i class="fa-solid fa-unlock"></i> Unban</button>`
+              : `<button class="btn btn-red" onclick="banUser(${u.id})"><i class="fa-solid fa-ban"></i> Ban & Revoke</button>`}
+            <button class="btn btn-blue" onclick="resetHwid(${u.id})"><i class="fa-solid fa-rotate-right"></i> Reset HWID</button>
+            <button class="btn btn-red" onclick="deleteUser(${u.id})"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No users found.</p>';
+    }
+
+    function renderKeys(keys) {
+      document.getElementById('keysGrid').innerHTML = keys.map(k => `
+        <div class="card">
+          <div class="row-between">
+            <code>${k.key}</code>
+            <span class="badge ${k.used === 1 ? 'b-ban' : 'b-ok'}">${k.used === 1 ? 'Used' : 'Available'}</span>
+          </div>
+          <small style="color:var(--muted);">Expiry: ${k.expiry_date || 'Lifetime'}</small>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No keys.</p>';
+    }
+
+    function renderBans(bans) {
+      document.getElementById('bansGrid').innerHTML = bans.map(b => `
+        <div class="card">
+          <div class="row-between"><strong>HWID Ban</strong><span class="badge b-ban">Active</span></div>
+          <small style="color:var(--muted);word-break:break-all;">${b.hwid}</small>
+          <div class="actions">
+            <button class="btn btn-green" onclick="unbanHwid('${b.hwid}')">Unban HWID</button>
+          </div>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No HWID bans.</p>';
+    }
+
+    function renderLogs(logs) {
+      document.getElementById('logsBox').innerHTML = logs.map(l => `
+        <div class="log-item"><strong>[${l.created_at}] ${l.event}</strong> — ${l.meta_json}</div>
+      `).join('') || 'No audit logs.';
+    }
+
+    function openCreateUserModal() {
+      if (!currentAppId) return toast('Create an app first.');
+      document.getElementById('userModal').classList.add('open');
+    }
+    function openCreateAppModal() { document.getElementById('appModal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    async function submitCreateUser(e) {
+      e.preventDefault();
+      await api('/api/generate', {
+        method: 'POST',
+        body: JSON.stringify({
+          app_id: currentAppId,
+          username: document.getElementById('uName').value.trim(),
+          password: document.getElementById('uPass').value,
+          tier: document.getElementById('uTier').value,
+          expiry_date: document.getElementById('uExpiry').value.trim() || null,
+          expiry: document.getElementById('uExpiry').value.trim() || null,
+          hwid: '1'
+        })
+      });
+      closeModal('userModal');
+      toast('User created');
+      refreshAll();
+    }
+
+    async function submitCreateApp(e) {
+      e.preventDefault();
+      const name = document.getElementById('appNameInput').value.trim();
+      await api('/api/admin/apps', { method: 'POST', body: JSON.stringify({ name }) });
+      closeModal('appModal');
+      currentAppId = null;
+      await loadApps();
+      toast('App created');
+      refreshAll();
+    }
+
+    async function banUser(id) {
+      await api('/api/admin/ban', { method: 'POST', body: JSON.stringify({ id, reason: 'Banned from dashboard' }) });
+      toast('User banned & sessions revoked');
+      refreshAll();
+    }
+    async function unbanUser(id) {
+      await api('/api/admin/unban', { method: 'POST', body: JSON.stringify({ id }) });
+      toast('User unbanned');
+      refreshAll();
+    }
+    async function resetHwid(id) {
+      await api('/api/admin/reset_hwid', { method: 'POST', body: JSON.stringify({ id }) });
+      toast('HWID reset');
+      refreshAll();
+    }
+    async function deleteUser(id) {
+      await api('/api/admin/delete', { method: 'POST', body: JSON.stringify({ id }) });
+      toast('User deleted');
+      refreshAll();
+    }
+    async function unbanHwid(hwid) {
+      await api('/api/admin/unban_hwid', { method: 'POST', body: JSON.stringify({ hwid }) });
+      toast('HWID unbanned');
+      refreshAll();
+    }
+    async function generateKeys() {
+      if (!currentAppId) return;
+      await api('/api/admin/generate_key', { method: 'POST', body: JSON.stringify({ app_id: currentAppId, count: 5 }) });
+      toast('Generated 5 keys');
+      refreshAll();
+    }
+
+    if (adminSecret) showApp();
+  </script>
+</body>
+</html>

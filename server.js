@@ -15,9 +15,6 @@ app.use(helmet({ contentSecurityPolicy: false }));
 app.use(express.json({ limit: '50kb' }));
 app.use(cors());
 
-// ✅ تخدم index.html و الملفات الثابتة
-app.use(express.static(__dirname));
-
 const JWT_SECRET = process.env.JWT_SECRET || crypto.randomBytes(32).toString('hex');
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || '';
 const XOR_KEY = Number(process.env.XOR_KEY || 0x5A);
@@ -121,13 +118,6 @@ db.serialize(() => {
         FOREIGN KEY(app_id) REFERENCES apps(id)
     )`);
 
-    db.run(`CREATE TABLE IF NOT EXISTS feature_logs (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id INTEGER,
-        feature TEXT,
-        timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
-    )`);
-
     db.run(`CREATE TABLE IF NOT EXISTS nonces (
         nonce TEXT PRIMARY KEY,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
@@ -199,9 +189,6 @@ app.use((req, res, next) => {
 function getAsync(sql, params = []) {
     return new Promise((resolve, reject) => db.get(sql, params, (err, row) => err ? reject(err) : resolve(row)));
 }
-function allAsync(sql, params = []) {
-    return new Promise((resolve, reject) => db.all(sql, params, (err, rows) => err ? reject(err) : resolve(rows)));
-}
 function runAsync(sql, params = []) {
     return new Promise((resolve, reject) => db.run(sql, params, function (err) { err ? reject(err) : resolve(this); }));
 }
@@ -214,27 +201,25 @@ async function verifySessionToken(token) {
     if (!user || user.banned === 1) return null;
     const hb = await getAsync(`SELECT hwid FROM hwid_bans WHERE hwid = ?`, [user.hwid]);
     if (hb) return null;
+    const appRow = await getAsync(`SELECT paused FROM apps WHERE id = ?`, [user.app_id]);
+    if (!appRow || appRow.paused === 1) return null;
     return { payload, sess, user };
 }
 
-// LOGIN
+// CLIENT LOGIN
 app.post('/api/login', rateLimit, async (req, res) => {
     try {
         const { app_name, ownerid, secret, key, password, hwid, tools = [], version, exe_hash, nonce } = req.body || {};
         if (!(await checkNonce(nonce))) return res.status(403).json({ error: 'Replay detected' });
-
         if (EXPECTED_EXE_HASH && exe_hash && String(exe_hash).toLowerCase() !== EXPECTED_EXE_HASH) {
             audit('exe_hash_mismatch', { ip: req.ip });
             return res.status(403).json({ error: 'Access denied' });
         }
-
         const hwidBan = await getAsync(`SELECT reason FROM hwid_bans WHERE hwid = ?`, [hwid]);
         if (hwidBan) return res.status(403).json({ error: 'Access denied' });
-
         if (!app_name || !ownerid || !secret || !key || !password || !hwid) {
             return res.status(400).json({ error: 'Missing fields' });
         }
-
         const appRow = await getAsync(`SELECT * FROM apps WHERE name = ? AND ownerid = ? AND secret = ?`, [app_name, ownerid, secret]);
         if (!appRow) return res.status(401).json({ error: 'Invalid credentials' });
         if (appRow.paused === 1) return res.status(403).json({ error: 'Application paused' });
@@ -256,9 +241,7 @@ app.post('/api/login', rateLimit, async (req, res) => {
             audit('login_fail', { username: key, ip: req.ip });
             return res.status(401).json({ error: 'Invalid credentials' });
         }
-
         if (user.banned === 1) return res.status(403).json({ error: 'Access denied' });
-
         if (user.expiry_date && new Date() > new Date(String(user.expiry_date).replace(' ', 'T'))) {
             return res.status(403).json({ error: 'License expired' });
         }
@@ -310,7 +293,7 @@ app.post('/api/verify', async (req, res) => {
         const ctx = await verifySessionToken(token);
         if (!ctx) return res.status(403).json({ valid: false });
         res.json({ valid: true, username: ctx.user.username, tier: ctx.user.tier || 'lite', expiry: ctx.user.expiry_date });
-    } catch (e) {
+    } catch {
         res.status(401).json({ valid: false });
     }
 });
@@ -322,23 +305,20 @@ app.post('/api/heartbeat', async (req, res) => {
         const ctx = await verifySessionToken(token);
         if (!ctx) return res.status(403).json({ alive: false });
         res.json({ alive: true, server_time: Date.now(), current_version: CURRENT_VERSION });
-    } catch (e) {
+    } catch {
         res.status(401).json({ alive: false });
     }
 });
 
-// ON-DEMAND BUILD STREAM
+// BUILD STREAM (lite.bin / pro.bin / full.bin)
 app.post('/api/builds/request', async (req, res) => {
     const { token, build_id } = req.body || {};
     if (!token || !build_id) return res.status(400).json({ error: 'Missing fields' });
     try {
         const ctx = await verifySessionToken(token);
         if (!ctx) return res.status(403).json({ error: 'Access denied' });
-
         const tier = ctx.user.tier || 'lite';
-        if (!(TIER_BUILDS[tier] || []).includes(build_id)) {
-            return res.status(403).json({ error: 'Access denied' });
-        }
+        if (!(TIER_BUILDS[tier] || []).includes(build_id)) return res.status(403).json({ error: 'Access denied' });
 
         const fileMap = {
             lite: path.join(BUILDS_DIR, 'lite.bin'),
@@ -352,12 +332,46 @@ app.post('/api/builds/request', async (req, res) => {
         res.setHeader('Content-Type', 'application/octet-stream');
         res.setHeader('Cache-Control', 'no-store');
         fs.createReadStream(target).pipe(res);
-    } catch (e) {
+    } catch {
         res.status(401).json({ error: 'Invalid token' });
     }
 });
 
-// ADMIN ROUTES
+// ADMIN ROUTES (متوافقة مع index_2.html)
+app.get('/api/admin/apps', authAdmin, (req, res) =>
+    db.all(`SELECT * FROM apps ORDER BY id ASC`, [], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r))
+);
+
+app.post('/api/admin/apps', authAdmin, (req, res) => {
+    const { name } = req.body || {};
+    if (!name) return res.status(400).json({ error: 'App name required' });
+    const ownerid = crypto.randomBytes(8).toString('hex').toUpperCase();
+    const secret = crypto.randomBytes(16).toString('hex');
+    db.run(`INSERT INTO apps (name, ownerid, secret, version) VALUES (?, ?, ?, '1.0')`, [name, ownerid, secret], function (err) {
+        if (err) return res.status(500).json({ error: 'Database error' });
+        audit('admin_create_app', { name });
+        res.json({ success: true, id: this.lastID, ownerid, secret, version: '1.0' });
+    });
+});
+
+app.post('/api/admin/apps/:id/pause', authAdmin, (req, res) => {
+    const paused = req.body?.paused ? 1 : 0;
+    db.run(`UPDATE apps SET paused = ? WHERE id = ?`, [paused, req.params.id], (err) => {
+        if (err) return res.status(500).json({ error: 'DB error' });
+        if (paused === 1) db.run(`UPDATE sessions SET revoked = 1 WHERE app_id = ?`, [req.params.id]);
+        res.json({ success: true });
+    });
+});
+
+app.delete('/api/admin/apps/:app_id', authAdmin, (req, res) => {
+    db.run(`DELETE FROM sessions WHERE app_id = ?`, [req.params.app_id]);
+    db.run(`DELETE FROM users WHERE app_id = ?`, [req.params.app_id], () => {
+        db.run(`DELETE FROM keys WHERE app_id = ?`, [req.params.app_id], () => {
+            db.run(`DELETE FROM apps WHERE id = ?`, [req.params.app_id], () => res.json({ success: true }));
+        });
+    });
+});
+
 app.post('/api/generate', authAdmin, async (req, res) => {
     const { app_id, username, password, expiry, hwid, allowed_features, tier = 'lite', key } = req.body || {};
     const newKey = key || crypto.randomBytes(16).toString('hex').toUpperCase();
@@ -385,6 +399,13 @@ app.get('/api/admin/users/:app_id', authAdmin, (req, res) => {
     );
 });
 
+app.post('/api/admin/set_features', authAdmin, (req, res) => {
+    const { id, allowed_features } = req.body || {};
+    db.run(`UPDATE users SET allowed_features = ? WHERE id = ?`, [allowed_features || 'all', id], (err) =>
+        err ? res.status(500).json({ error: 'DB error' }) : res.json({ success: true })
+    );
+});
+
 app.post('/api/admin/ban', authAdmin, async (req, res) => {
     const { id, reason = 'Banned by admin' } = req.body || {};
     await runAsync(`UPDATE users SET banned = 1, ban_reason = ? WHERE id = ?`, [reason, id]);
@@ -402,45 +423,35 @@ app.post('/api/admin/unban', authAdmin, (req, res) => {
     });
 });
 
-app.get('/api/admin/audit_logs', authAdmin, (req, res) => {
-    db.all(`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 200`, [], (err, rows) => {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.json(rows);
-    });
-});
-
-// APPS & KEYS
-app.get('/api/admin/apps', authAdmin, (req, res) => db.all(`SELECT * FROM apps ORDER BY id ASC`, [], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r)));
-app.post('/api/admin/apps', authAdmin, (req, res) => {
-    const { name } = req.body || {};
-    if (!name) return res.status(400).json({ error: 'App name required' });
-    const ownerid = crypto.randomBytes(8).toString('hex').toUpperCase();
-    const secret = crypto.randomBytes(16).toString('hex');
-    db.run(`INSERT INTO apps (name, ownerid, secret, version) VALUES (?, ?, ?, '1.0')`, [name, ownerid, secret], function (err) {
-        if (err) return res.status(500).json({ error: 'Database error' });
-        res.json({ success: true, id: this.lastID, ownerid, secret, version: '1.0' });
-    });
-});
-app.post('/api/admin/apps/:id/pause', authAdmin, (req, res) => {
-    db.run(`UPDATE apps SET paused = ? WHERE id = ?`, [req.body?.paused ? 1 : 0, req.params.id], (err) => err ? res.status(500).json({ error: 'DB error' }) : res.json({ success: true }));
-});
-app.delete('/api/admin/apps/:app_id', authAdmin, (req, res) => {
-    db.run(`DELETE FROM users WHERE app_id = ?`, [req.params.app_id], () => {
-        db.run(`DELETE FROM apps WHERE id = ?`, [req.params.app_id], () => res.json({ success: true }));
-    });
-});
 app.post('/api/admin/delete', authAdmin, (req, res) => {
     db.run(`UPDATE sessions SET revoked = 1 WHERE user_id = ?`, [req.body?.id]);
     db.run(`DELETE FROM users WHERE id = ?`, [req.body?.id], () => res.json({ success: true }));
 });
+
 app.post('/api/admin/reset_hwid', authAdmin, (req, res) => {
     db.run(`UPDATE users SET hwid = 'PENDING' WHERE id = ?`, [req.body?.id], () => res.json({ success: true }));
 });
-app.get('/api/admin/hwid_bans', authAdmin, (req, res) => db.all(`SELECT * FROM hwid_bans ORDER BY id DESC`, [], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r)));
-app.post('/api/admin/unban_hwid', authAdmin, (req, res) => db.run(`DELETE FROM hwid_bans WHERE hwid = ?`, [req.body?.hwid], () => res.json({ success: true })));
-app.get('/api/admin/keys/:app_id', authAdmin, (req, res) => db.all(`SELECT * FROM keys WHERE app_id = ? ORDER BY id DESC`, [req.params.app_id], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r)));
-app.post('/api/admin/delete_key', authAdmin, (req, res) => db.run(`DELETE FROM keys WHERE key = ?`, [req.body?.key], () => res.json({ success: true })));
-app.post('/api/admin/set_key_expiry', authAdmin, (req, res) => db.run(`UPDATE keys SET expiry_date = ? WHERE key = ?`, [req.body?.expiry || '', req.body?.key], () => res.json({ success: true })));
+
+app.get('/api/admin/hwid_bans', authAdmin, (req, res) =>
+    db.all(`SELECT * FROM hwid_bans ORDER BY id DESC`, [], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r))
+);
+
+app.post('/api/admin/unban_hwid', authAdmin, (req, res) =>
+    db.run(`DELETE FROM hwid_bans WHERE hwid = ?`, [req.body?.hwid], () => res.json({ success: true }))
+);
+
+app.get('/api/admin/keys/:app_id', authAdmin, (req, res) =>
+    db.all(`SELECT * FROM keys WHERE app_id = ? ORDER BY id DESC`, [req.params.app_id], (e, r) => e ? res.status(500).json({ error: 'DB error' }) : res.json(r))
+);
+
+app.post('/api/admin/delete_key', authAdmin, (req, res) =>
+    db.run(`DELETE FROM keys WHERE key = ?`, [req.body?.key], () => res.json({ success: true }))
+);
+
+app.post('/api/admin/set_key_expiry', authAdmin, (req, res) =>
+    db.run(`UPDATE keys SET expiry_date = ? WHERE key = ?`, [req.body?.expiry || '', req.body?.key], () => res.json({ success: true }))
+);
+
 app.post('/api/admin/generate_key', authAdmin, (req, res) => {
     const num = Math.min(Math.max(parseInt(req.body?.count) || 1, 1), 50);
     const keys = [];
@@ -456,10 +467,15 @@ app.post('/api/admin/generate_key', authAdmin, (req, res) => {
     next();
 });
 
-// ✅ الصفحة الرئيسية = index.html
-app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'index.html'));
-});
+app.get('/api/admin/audit_logs', authAdmin, (req, res) =>
+    db.all(`SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT 200`, [], (err, rows) =>
+        err ? res.status(500).json({ error: 'DB error' }) : res.json(rows)
+    )
+);
+
+// تقديم index_2.html (بعد وضعه في public/index.html)
+app.use(express.static(path.join(__dirname, 'public')));
+app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, '0.0.0.0', () => log('BOOT', `Server running on port ${PORT}`));
